@@ -15,6 +15,9 @@ import (
 // maxAncestors is how many strategies of one document may extend one another in a row.
 const maxAncestors = 64
 
+// maxNesting limits the objects and lists inside one another. A real document needs fewer than 10.
+const maxNesting = 64
+
 // decode reads a document. find gives the strategies that exist outside it.
 func decode(document []byte, find func(string) (*Strategy, bool)) (list []*Strategy, fallback string, err error) {
 	decoder := json.NewDecoder(bytes.NewReader(document))
@@ -25,6 +28,9 @@ func decode(document []byte, find func(string) (*Strategy, bool)) (list []*Strat
 	}
 	if _, err := decoder.Token(); !errors.Is(err, io.EOF) {
 		return nil, "", errors.New("invalid JSON: there is something after the document")
+	}
+	if nesting(root) > maxNesting {
+		return nil, "", errors.New("invalid JSON: nested too deeply")
 	}
 
 	r := reader{}
@@ -69,6 +75,25 @@ func decode(document []byte, find func(string) (*Strategy, bool)) (list []*Strat
 		}
 	}
 	return list, fallback, r.err
+}
+
+// nesting returns how many objects and lists are inside one another. encoding/json already stops at 10,000, so this
+// recursion ends well before the stack does.
+func nesting(value any) int {
+	deepest := 0
+	switch value := value.(type) {
+	case map[string]any:
+		for _, inside := range value {
+			deepest = max(deepest, nesting(inside))
+		}
+	case []any:
+		for _, inside := range value {
+			deepest = max(deepest, nesting(inside))
+		}
+	default:
+		return 0
+	}
+	return deepest + 1
 }
 
 type member struct {

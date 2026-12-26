@@ -447,3 +447,42 @@ func BenchmarkResolve(b *testing.B) {
 		sink += s.Resolve(tablet).Factor()
 	}
 }
+
+// Documents can come from the network, and in Go nothing can recover from a full stack.
+func TestNestingIsLimited(t *testing.T) {
+	kinds := map[string]func(levels int) string{
+		"parentheses":  func(n int) string { return strings.Repeat("(", n) + "base" + strings.Repeat(")", n) },
+		"signs":        func(n int) string { return strings.Repeat("-", n) + "base" },
+		"negations":    func(n int) string { return strings.Repeat("!", n) + "base" },
+		"powers":       func(n int) string { return "base" + strings.Repeat("^1", n) },
+		"calls":        func(n int) string { return strings.Repeat("abs(", n) + "base" + strings.Repeat(")", n) },
+		"then":         func(n int) string { return strings.Repeat("1 ? ", n) + "base" + strings.Repeat(" : 0", n) },
+		"else":         func(n int) string { return strings.Repeat("0 ? 0 : ", n) + "base" },
+		"signed group": func(n int) string { return strings.Repeat("-(", n) + "base" + strings.Repeat(")", n) },
+	}
+	for name, write := range kinds {
+		if _, err := custom.New("deep", custom.Formula(write(50))); err != nil {
+			t.Errorf("50 %s: %v", name, err)
+		}
+		for _, levels := range []int{1000, 1000000} {
+			if _, err := custom.New("deep", custom.Formula(write(levels))); err == nil {
+				t.Errorf("%d %s were accepted", levels, name)
+			}
+		}
+	}
+	long := custom.Must(custom.New("long", custom.Formula("base"+strings.Repeat(" + 1", 200))))
+	if got := long.Resolve(appdimens.Metrics{Width: 411, Height: 914}).Dp(16); got != 216 {
+		t.Errorf("200 operators in a row gave %v", got)
+	}
+
+	for levels, accepted := range map[int]bool{40: true, 1000: false, 1000000: false} {
+		for _, pair := range [][2]string{{"[", "]"}, {`{"a":`, "}"}} {
+			var set custom.Set
+			ignored := strings.Repeat(pair[0], levels) + "1" + strings.Repeat(pair[1], levels)
+			err := set.Load([]byte(`{"id": "deep", "notes": ` + ignored + `}`))
+			if (err == nil) != accepted {
+				t.Errorf("%d levels of %s: %v", levels, pair[0], err)
+			}
+		}
+	}
+}
