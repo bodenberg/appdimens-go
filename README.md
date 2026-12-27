@@ -16,8 +16,9 @@ Part of the [AppDimens family](https://github.com/bodenberg/appdimens): the same
 
 ---
 
-Works with Fyne, Gio, Ebitengine or any other toolkit: you tell it the size of the window, and it gives numbers back. It
-is plain Go, without dependencies, cgo or global state.
+With Fyne, Gio and Ebitengine the sizes [follow the window by themselves](#follow-the-window). Any other toolkit works
+too: you tell it the size of the window, and it gives numbers back. The core is plain Go, without dependencies, cgo or
+global state.
 
 ## Install
 
@@ -27,7 +28,27 @@ go get github.com/bodenberg/appdimens-go@main
 
 Go 1.22 or later. There is no released version yet ([publishing](docs/PUBLISHING.md)).
 
+## Follow the window
+
+One small package per toolkit reads the size, the rotation and the scale of the window, and keeps up when they change.
+The app never passes a size.
+
+| Toolkit | Package | In the app |
+|---|---|---|
+| Fyne | [`fynedimens`](fynedimens) | `sizes := fynedimens.New()`, then `window.SetContent(sizes.Wrap(content))` |
+| Gio | [`giodimens`](giodimens) | `d := sizes.Frame(gtx)` at the start of each frame, with a `giodimens.Window` |
+| Ebitengine | [`ebitendimens`](ebitendimens) | embed `ebitendimens.Screen` in the game, and read `g.Sizes` |
+
+```bash
+go get github.com/bodenberg/appdimens-go/giodimens@main   # or fynedimens, or ebitendimens
+```
+
+Each one is a module of its own, so the core stays without dependencies. [Integrations](docs/INTEGRATIONS.md) has the
+details.
+
 ## Use
+
+For another toolkit, a server or a test, give the size yourself:
 
 ```go
 import "github.com/bodenberg/appdimens-go"
@@ -161,14 +182,15 @@ Same token names and the same math on every platform — [hub](https://github.co
 
 ## 🇧🇷 Resumo em português
 
-**AppDimens para Go** ajusta tamanhos (espaçamentos, fontes, ícones) ao tamanho da janela. Funciona com Fyne, Gio,
-Ebitengine ou qualquer outra biblioteca de interface: você informa o tamanho da janela e recebe os números.
+**AppDimens para Go** ajusta tamanhos (espaçamentos, fontes, ícones) ao tamanho da janela. Com Fyne, Gio e
+Ebitengine, os tamanhos [acompanham a janela sozinhos](#follow-the-window). Em outra biblioteca de interface, você informa
+o tamanho da janela e recebe os números.
 
 - `appdimens.New(appdimens.Metrics{Width: 411, Height: 914}).Sdp(16)` devolve 21,92. Use `Sdp` para layout e `Ssp` para
   texto. Em janelas que podem ser grandes, prefira `Asdp` e `Assp`.
 - Tem as 12 estratégias da família e as estratégias personalizadas, por código, por fórmula ou pelo mesmo JSON das outras
   plataformas.
-- É Go puro, sem dependências, sem cgo e sem estado global.
+- O núcleo é Go puro, sem dependências, sem cgo e sem estado global.
 
 Ainda não há versão publicada: instale como em [Install](#install). Para ver tudo funcionando, entre em
 `examples/gallery` e rode `go run .`.

@@ -1,43 +1,48 @@
 # Integrations
 
-The library knows nothing about windows, so it works with any toolkit. The recipe is always the same:
+## The window is followed by itself
+
+| Toolkit | Package | Works in | Example |
+|---|---|---|---|
+| Fyne | [`fynedimens`](../fynedimens/fynedimens.go) | logical pixels | [gallery](../examples/gallery/window.go) |
+| Gio | [`giodimens`](../giodimens/giodimens.go) | logical pixels (`unit.Dp`) | [gio](../examples/integrations/gio/main.go) |
+| Ebitengine | [`ebitendimens`](../ebitendimens/ebitendimens.go) | physical pixels, the names ending in `Px` | [ebitengine](../examples/integrations/ebitengine/main.go) |
+
+They follow resizes, rotation and another monitor or scale. On Linux these toolkits need cgo and the development
+packages of the system. The list is in [CONTRIBUTING](../CONTRIBUTING.md).
+
+### Fyne
+
+Make a `fynedimens.New()`, write the sizes of your own objects in its `Changed`, and give `Wrap(content)` to the window.
+Fyne has no resize event, so the package listens to the layout of the outermost object.
+
+- `Scale` changes the theme inside the window, and with it every widget. The gallery does this.
+- `FontScale` is for a text size chosen in your app, because Fyne does not tell the one of the system. Call `Refresh`
+  after a change.
+- `Min` is the smallest size of the window. It does not grow with the sizes: otherwise the content would push the window,
+  and the window the content.
+
+### Gio
+
+Keep a `giodimens.Window` and call `Frame(gtx)` at the start of each frame, before anything makes the constraints
+smaller. It also reads the font size of the user.
+
+Gio multiplies `unit.Sp` by that font size itself. Use the names ending in `em` for it, and `Resolved.SpUnscaled` with
+custom strategies. With `sp` the font size would count twice.
+
+### Ebitengine
+
+Embed `ebitendimens.Screen` in the game. It gives the game its `LayoutF`, so the screen has the physical pixels of the
+window and text and lines stay sharp. Draw with the `Px` names of `g.Sizes`. For a HUD, `FtsdpPx` ("fit") keeps
+everything on the screen.
+
+## Another toolkit
 
 1. Make one `Dimens` per window, from its size in **logical** pixels and its scale factor.
 2. Call `Update` when the window is resized or moves to another screen. It is cheap when nothing changed, so you can also
    call it in each frame.
 3. Pass the `dp` and `sp` names to toolkits that work in logical pixels, and the names ending in `Px` to those that work
    in physical pixels. Never both: the size would be multiplied twice.
-
-| Toolkit | Works in | Where the size comes from | Example |
-|---|---|---|---|
-| Fyne | logical | the `Layout` method of a `fyne.Layout` around the content | [gallery](../examples/gallery/window.go) |
-| Gio | logical (`unit.Dp`) | `gtx.Constraints.Max` and `gtx.Metric` in each frame | [gio](../examples/integrations/gio/main.go) |
-| Ebitengine | physical | `LayoutF` of the game | [ebitengine](../examples/integrations/ebitengine/main.go) |
-| Anything else | one of them | the resize event of the window | below |
-
-```bash
-cd examples/integrations/gio   # or ebitengine
-go run .
-```
-
-On Linux these toolkits need cgo and the development packages of the system. The list is in
-[CONTRIBUTING](../CONTRIBUTING.md).
-
-## Fyne
-
-Fyne has no resize event, but it calls the `Layout` of the outermost container. The gallery uses that in
-[window.go](../examples/gallery/window.go): it calls `Update`, and gives the new sizes to a theme, so that every widget
-follows them. You can copy that file.
-
-## Gio
-
-Gio multiplies `unit.Sp` by the font scale of the user itself. Use the names ending in `em` for it, and
-`Resolved.SpUnscaled` with custom strategies. With `sp` the font scale would count twice.
-
-## Ebitengine and other physical pixels
-
-Return the physical size of the window in `LayoutF`, so that text and lines stay sharp, and draw with the `Px` names. For
-a HUD, `FtsdpPx` ("fit") keeps everything on the screen.
 
 If you know the window only in physical pixels:
 
@@ -49,7 +54,7 @@ padding := d.AsdpPx(16)
 
 ## Servers and command-line tools
 
-The library does not need a window. A server that draws images or PDFs can pass the size of the page:
+There is no window to follow here, so the size is always given. A server that draws images or PDFs can pass the size of the page:
 
 ```go
 card := appdimens.New(appdimens.Metrics{Width: 1200, Height: 630})

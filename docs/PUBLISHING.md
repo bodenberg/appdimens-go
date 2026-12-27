@@ -27,6 +27,21 @@ github.com/bodenberg/appdimens-go@main` installs the latest commit and writes it
 The proxy keeps a version forever. A tag must never be moved: to fix something, publish the next version. A bad version
 can be marked with `retract` in `go.mod`.
 
+## The packages of the toolkits
+
+`fynedimens`, `giodimens` and `ebitendimens` are modules of their own, published after the core:
+
+1. In each one, write the new version of the core: `go get github.com/bodenberg/appdimens-go@v1.0.0 && go mod tidy`. Who
+   installs the package gets this version, because Go ignores the `replace` line of a dependency. Commit it.
+2. Tag each one with its folder in front:
+
+   ```bash
+   for package in fynedimens giodimens ebitendimens; do git tag $package/v1.0.0; done
+   git push origin --tags
+   ```
+
+A new version of a toolkit then needs a new version of its package only, and not of the core.
+
 ## Why v1 and not v3
 
 The rest of the family is at 3.3. In Go the first number is part of the import path: version 3 would have to be imported
