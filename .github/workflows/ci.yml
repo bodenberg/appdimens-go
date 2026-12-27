@@ -17,7 +17,7 @@ env:
   # Kept fixed so that a new release never breaks this repository by surprise. Raise them on purpose.
   GO_VERSION: '1.27.5'
   STATICCHECK_VERSION: v0.8.2
-  HUB_COMMIT: 8939c4127c8d557fbb13186ad537576a9407e872
+  HUB_COMMIT: 43a87b7820289c329a9de05d85bc22d42d935af9
   GOTOOLCHAIN: local
 
 jobs:
