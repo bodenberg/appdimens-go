@@ -2,24 +2,23 @@ package main
 
 import "testing"
 
-func TestAResizeChangesTheInterface(t *testing.T) {
+func TestTheInterfaceFollowsTheWindow(t *testing.T) {
 	g, err := newGame()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if w, h := g.layoutFor(533, 300, 2); w != 1066 || h != 600 {
-		t.Errorf("the screen is %v × %v", w, h)
+	size := func(width, height float64) float32 {
+		w, _ := g.LayoutF(width, height)
+		return g.Sizes.FtsdpPx(16) * float32(width/w) // without the scale of this monitor
 	}
-	if got := g.d.FtsdpPx(16); got != 32 {
+	if got := size(533, 300); got != 16 {
 		t.Errorf("got %v in the reference window, turned", got)
 	}
-	g.layoutFor(1066, 600, 1)
-	if got := g.d.FtsdpPx(16); got != 32 {
+	if got := size(1066, 600); got != 32 {
 		t.Errorf("got %v in a window twice as large", got)
 	}
 	// Wide or tall, the narrow side decides, so nothing leaves the screen.
-	g.layoutFor(3000, 300, 1)
-	if got := g.d.FtsdpPx(16); got != 16 {
+	if got := size(3000, 300); got != 16 {
 		t.Errorf("got %v in a very wide window", got)
 	}
 }

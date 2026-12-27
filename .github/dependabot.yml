@@ -5,6 +5,6 @@ updates:
     schedule: { interval: monthly }
     groups: { actions: { patterns: ["*"] } }
   - package-ecosystem: gomod
-    directories: [/examples/gallery, /examples/integrations/gio, /examples/integrations/ebitengine]
+    directories: [/fynedimens, /giodimens, /ebitendimens, /examples/gallery, /examples/integrations/gio, /examples/integrations/ebitengine]
     schedule: { interval: monthly }
     groups: { toolkits: { patterns: ["*"] } }

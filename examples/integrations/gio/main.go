@@ -1,4 +1,4 @@
-// Command gio shows AppDimens with Gio: one Dimens per window, updated at the start of each frame.
+// Command gio shows AppDimens with Gio: the sizes follow the window by themselves.
 package main
 
 import (
@@ -12,36 +12,28 @@ import (
 	"gioui.org/widget"
 	"gioui.org/widget/material"
 
-	"github.com/bodenberg/appdimens-go"
+	"github.com/bodenberg/appdimens-go/giodimens"
 )
 
 type ui struct {
-	d      *appdimens.Dimens
+	sizes  giodimens.Window
 	theme  *material.Theme
 	button widget.Clickable
 	clicks int
 }
 
 func newUI() *ui {
-	return &ui{d: appdimens.New(appdimens.Metrics{}), theme: material.NewTheme()}
-}
-
-// metricsOf is all that Gio needs to feed the library. The constraints of a frame are the window in physical pixels.
-func metricsOf(gtx layout.Context) appdimens.Metrics {
-	m := appdimens.FromPixels(gtx.Constraints.Max.X, gtx.Constraints.Max.Y, gtx.Metric.PxPerDp)
-	m.FontScale = gtx.Metric.PxPerSp / gtx.Metric.PxPerDp
-	return m
+	return &ui{theme: material.NewTheme()}
 }
 
 func (u *ui) layout(gtx layout.Context) layout.Dimensions {
-	u.d.Update(metricsOf(gtx)) // cheap when nothing changed
+	d := u.sizes.Frame(gtx) // the sizes of this window, whatever it is now
 	if u.button.Clicked(gtx) {
 		u.clicks++
 	}
 
 	// Gio multiplies unit.Sp by the font scale of the user, so it takes the names that end in em. With the ones that end
 	// in sp the scale would count twice.
-	d := u.d
 	text := func(size float32) unit.Sp { return unit.Sp(d.Asem(size)) }
 	gap := unit.Dp(d.Asdp(16))
 

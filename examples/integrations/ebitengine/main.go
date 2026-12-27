@@ -11,41 +11,26 @@ import (
 	"github.com/hajimehoshi/ebiten/v2/vector"
 	"golang.org/x/image/font/gofont/goregular"
 
-	"github.com/bodenberg/appdimens-go"
+	"github.com/bodenberg/appdimens-go/ebitendimens"
 )
 
 type game struct {
-	d    *appdimens.Dimens
+	ebitendimens.Screen // gives the game its Layout, and the sizes of the window
+
 	font *text.GoTextFaceSource
 	life float32
 }
 
 func newGame() (*game, error) {
 	font, err := text.NewGoTextFaceSource(bytes.NewReader(goregular.TTF))
-	return &game{d: appdimens.New(appdimens.Metrics{}), font: font, life: 0.7}, err
+	return &game{font: font, life: 0.7}, err
 }
 
 func (g *game) Update() error { return nil }
 
-// layoutFor receives the window in logical pixels and returns the size of the screen of the game in physical ones.
-func (g *game) layoutFor(width, height, scale float64) (float64, float64) {
-	g.d.Update(appdimens.Metrics{
-		Width: float32(width), Height: float32(height), Density: float32(scale), Device: appdimens.Desktop,
-	})
-	return width * scale, height * scale
-}
-
-// LayoutF is what Ebitengine calls when the window changes.
-func (g *game) LayoutF(width, height float64) (float64, float64) {
-	return g.layoutFor(width, height, ebiten.Monitor().DeviceScaleFactor())
-}
-
-// Layout is here for the interface of Ebitengine, which calls LayoutF instead.
-func (g *game) Layout(width, height int) (int, int) { return width, height }
-
 func (g *game) Draw(screen *ebiten.Image) {
 	// "Fit" is a good choice for games: nothing leaves the screen. The names ending in Px give physical pixels.
-	d := g.d
+	d := &g.Sizes
 	margin, width, height := d.FtsdpPx(16), d.FtsdpPx(160), d.FtsdpPx(14)
 
 	g.write(screen, "AppDimens with Ebitengine", margin, margin, d.FtsspPx(18))

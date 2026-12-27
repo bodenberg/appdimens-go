@@ -57,7 +57,7 @@ func TestEveryTabInEveryScreenAndWindow(t *testing.T) {
 	g, w := open(t, 360, 740)
 	for _, window := range [][2]float32{{360, 740}, {740, 360}, {1920, 1080}} {
 		w.Resize(fyne.NewSize(window[0], window[1]))
-		if got := g.window.d.Window(); got.Width != window[0] || got.Height != window[1] {
+		if got := g.window.Window(); got.Width != window[0] || got.Height != window[1] {
 			t.Fatalf("the window is %v and the sizes are for %+v", window, got)
 		}
 		for _, screen := range append(design.Screens(), design.Screen{Name: ownWindow}) {
@@ -92,17 +92,17 @@ func TestItShowsTheRightNumbers(t *testing.T) {
 
 func TestTheThemeFollowsTheWindowAndTheFontScale(t *testing.T) {
 	g, w := open(t, 360, 740)
-	small := g.window.theme.Size("text")
+	small := g.window.Size("text")
 	w.Resize(fyne.NewSize(1920, 1080))
-	large := g.window.theme.Size("text")
+	large := g.window.Size("text")
 	if !(large > small && large < small*1.5) {
 		t.Errorf("the text went from %v to %v", small, large)
 	}
 	g.font.set(1.5)
-	if got := g.window.theme.Size("text"); got != large*1.5 {
+	if got := g.window.Size("text"); got != large*1.5 {
 		t.Errorf("the text is %v with the font scale at 1.5, and it was %v", got, large)
 	}
-	if got := g.window.theme.Size("padding"); got > 6 {
+	if got := g.window.Size("padding"); got > 6 {
 		t.Errorf("the font scale changed the padding to %v", got)
 	}
 }

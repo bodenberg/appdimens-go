@@ -10,13 +10,14 @@ import (
 	"github.com/bodenberg/appdimens-go"
 	"github.com/bodenberg/appdimens-go/custom"
 	"github.com/bodenberg/appdimens-go/examples/design"
+	"github.com/bodenberg/appdimens-go/fynedimens"
 )
 
 const ownWindow = "This window"
 
 type gallery struct {
 	root     fyne.CanvasObject
-	window   *responsive
+	window   *fynedimens.Window
 	tabs     *container.AppTabs
 	controls *container.Scroll
 	screen   *widget.Select
@@ -33,15 +34,14 @@ type gallery struct {
 
 func newGallery() *gallery {
 	g := &gallery{}
-	g.window = newResponsive(g.refresh)
+	g.window = newWindow(g.write)
 	if err := g.set.Load(design.JSON); err != nil {
 		panic(err) // the document is part of the program, and a test reads it
 	}
 
 	g.value = newNumber("Value", 1, 100, 1, 16, g.refresh)
 	g.font = newNumber("Font scale", 0.8, 2, 0.05, 1, func() {
-		g.window.fontScale = g.font.get()
-		g.window.update(g.root.Size())
+		g.window.FontScale = g.font.get()
 		g.refresh()
 	})
 	g.width = newNumber("Width", 100, 2600, 1, 411, g.resizeScreen)
@@ -69,8 +69,8 @@ func newGallery() *gallery {
 		container.NewBorder(nil, nil, widget.NewLabel("Screen"), rotate, g.screen),
 		g.width.row, g.height.row, g.value.row, g.font.row, g.multiWindow,
 	))
-	content := container.New(&twoParts{g.window.d}, g.controls, g.tabs)
-	g.root = g.window.wrap(content)
+	content := container.New(&twoParts{g.window.Dimens}, g.controls, g.tabs)
+	g.root = g.window.Wrap(content)
 	g.screen.SetSelected(ownWindow)
 	return g
 }
@@ -134,7 +134,7 @@ func (g *gallery) resizeScreen() {
 
 // studied gives the sizes of the screen chosen in the controls.
 func (g *gallery) studied() *appdimens.Dimens {
-	m := g.window.d.Metrics()
+	m := g.window.Metrics()
 	if g.simulated != nil {
 		m = *g.simulated
 	}
@@ -142,13 +142,15 @@ func (g *gallery) studied() *appdimens.Dimens {
 	return appdimens.New(m)
 }
 
-// refresh writes the numbers of the tab in view.
+// refresh writes the tab in view again, after a change in the controls.
 func (g *gallery) refresh() {
 	if g.root != nil { // while the controls are being made there is nothing to write yet
-		g.shown[g.tabs.SelectedIndex()](g.studied())
-		g.window.override.Refresh() // places everything again and gives the theme to what is new
+		g.window.Refresh()
 	}
 }
+
+// write puts the numbers in the tab in view.
+func (g *gallery) write() { g.shown[g.tabs.SelectedIndex()](g.studied()) }
 
 // tab makes a tab with a title and a description of the screen above its content.
 func (g *gallery) tab(name string, make func() (title string, content fyne.CanvasObject, show func(*appdimens.Dimens))) *container.TabItem {

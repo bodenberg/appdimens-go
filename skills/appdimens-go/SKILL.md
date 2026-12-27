@@ -10,17 +10,21 @@ description: Use for responsive sizing in Go projects — Fyne, Gio, Ebitengine,
 
 ## Steps
 
-1. Find where the project learns the size of the window. Make one `Dimens` there, from **logical** pixels:
-   `appdimens.New(appdimens.Metrics{Width: w, Height: h, Density: scale})`, or with
-   `appdimens.FromPixels(w, h, scale)` from physical ones. Keep it in the state of the window, not in a global.
-2. On resize and on a change of scale, call `d.Update(metrics)`. It returns true when the layout must run again.
+1. Never pass or hard-code the size of the window when the toolkit has a package that follows it (`go get
+   github.com/bodenberg/appdimens-go/<package>@main`):
+   - Fyne: `sizes := fynedimens.New()`, new sizes in `sizes.Changed`, `window.SetContent(sizes.Wrap(content))`.
+   - Gio: a `giodimens.Window` in the state, and `d := sizes.Frame(gtx)` first in each frame.
+   - Ebitengine: embed `ebitendimens.Screen` in the game, delete its `Layout`, and use `g.Sizes`.
+2. Another toolkit: one `Dimens` per window from **logical** pixels, `appdimens.New(appdimens.Metrics{Width: w, Height: h,
+   Density: scale})`, or `appdimens.FromPixels(w, h, scale)`, and `d.Update(metrics)` in its resize event, which returns
+   true when the layout must run again. Servers, PDF and tests: give the size of the page.
 3. Replace fixed sizes. Spacing `d.Sdp(16)`, text `d.Ssp(14)`. For windows that can be large (desktop, TV) prefer
    `Asdp` / `Assp`. For games that must fit on the screen, `Ftsdp` / `Ftssp`.
 4. Toolkits in logical pixels (Fyne, Gio's `unit.Dp`) take the plain names. Physical pixels (Ebitengine) take the names
    ending in `Px`.
 5. Check at 360, 768 and 1440 wide, in both orientations.
 
-docs/INTEGRATIONS.md has the place to call `Update` in each toolkit, and `examples` an app for each.
+docs/INTEGRATIONS.md has the details, and `examples` an app for each toolkit.
 
 ## Names
 

@@ -15,7 +15,7 @@ go build -o bin/conformance ./conformance
 python3 ../appdimens/conformance/run.py -- bin/conformance
 ```
 
-`examples/gallery` and `examples/integrations/*` are modules of their own, so that their dependencies stay out of the
+`fynedimens`, `giodimens`, `ebitendimens`, `examples/gallery` and `examples/integrations/*` are modules of their own, so that their dependencies stay out of the
 library. Run `go test .` inside each one. On Linux they need:
 
 ```bash
@@ -23,7 +23,7 @@ sudo apt-get install gcc pkg-config libgl1-mesa-dev libegl1-mesa-dev libgles2-me
   libxkbcommon-x11-dev libwayland-dev libvulkan-dev libasound2-dev
 ```
 
-- The library has no dependencies and no global state. Both must stay so.
+- The core has no dependencies and no global state. Both must stay so.
 - The oldest supported Go is in `go.mod`. The CI tests it.
 - Products that are added later are written `float32(a*b) + c`. Without the conversion Go may join both operations, and the
   result would change from one processor to another.
