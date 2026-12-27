@@ -1,0 +1,13 @@
+# appdimens-go
+
+> AppDimens for Go 1.22+. Responsive sizes for any toolkit (Fyne, Gio, Ebitengine, servers): `appdimens.New(appdimens.Metrics{Width: w, Height: h}).Sdp(16)`. No dependencies, no cgo. Module `github.com/bodenberg/appdimens-go`, no released version yet: `go get github.com/bodenberg/appdimens-go@main`.
+
+- [README](README.md): install, names, resize, units, custom strategies
+- [Integrations](docs/INTEGRATIONS.md): Fyne, Gio, Ebitengine, servers
+- [Custom strategies](docs/CUSTOM.md): code, text formulas, JSON
+- [Skill](skills/appdimens-go/SKILL.md)
+- [Hub](https://github.com/bodenberg/appdimens) · [Theory](https://github.com/bodenberg/appdimens/blob/main/DOCS/THEORY.md)
+
+Methods: `<strategy><s|h|w><dp|sp|em>` with a capital first letter and an optional `Px`, such as `Sdp`, `Asdp`, `LogsspPx`. Flags `a` `i` and inverters `Ph` `Lh` `Pw` `Lw` exist only in tokens, `appdimens.MustToken("hdpaLw")` with `d.Resolve(16, token)`, or in text with `d.Dimen("16hdpaLw")`.
+
+Formulas: reference 300 × 533; `sdp = v·sw/300`; auto `v·(d≤480 ? d/300 : 1.6 + 0.4·ln(1+(d−480)/300))`; `a` flag scaled `v·(1+(sw−300)(1/300 + k·ln(AR/1.78)))`, others `×(1 + k·ln(AR/1.78))`, k = 0.08/30.
