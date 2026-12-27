@@ -41,7 +41,7 @@ Methods are `<strategy><s|h|w><dp|sp|em>[Px]`, with a capital first letter. Flag
 ## Don'ts
 
 - Don't multiply a `Px` value by the scale factor again, and don't add a zoom of the toolkit on top.
-- In Gio, don't give `Ssp` to `unit.Sp`: Gio applies the font scale itself. Use `Ssem`.
+- In Gio, don't give `Ssp` to `unit.Sp`: Gio applies the font scale itself. Use `Sem`.
 - Elsewhere, don't use `em` for text that people read: it ignores the text size that they chose.
 - Don't make a `Dimens` for each value. Making one costs hundreds of times more than using it.
 
