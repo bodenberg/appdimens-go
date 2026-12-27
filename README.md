@@ -23,10 +23,10 @@ global state.
 ## Install
 
 ```bash
-go get github.com/bodenberg/appdimens-go@main
+go get github.com/bodenberg/appdimens-go@latest
 ```
 
-Go 1.22 or later. There is no released version yet ([publishing](docs/PUBLISHING.md)).
+Go 1.22 or later.
 
 ## Follow the window
 
@@ -40,7 +40,7 @@ The app never passes a size.
 | Ebitengine | [`ebitendimens`](ebitendimens) | embed `ebitendimens.Screen` in the game, and read `g.Sizes` |
 
 ```bash
-go get github.com/bodenberg/appdimens-go/giodimens@main   # or fynedimens, or ebitendimens
+go get github.com/bodenberg/appdimens-go/giodimens@latest   # or fynedimens, or ebitendimens
 ```
 
 Each one is a module of its own, so the core stays without dependencies. [Integrations](docs/INTEGRATIONS.md) has the

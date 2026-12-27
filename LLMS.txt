@@ -1,6 +1,6 @@
 # appdimens-go
 
-> AppDimens for Go 1.22+. Responsive sizes for any toolkit (Fyne, Gio, Ebitengine, servers): `appdimens.New(appdimens.Metrics{Width: w, Height: h}).Sdp(16)`. No dependencies, no cgo. Module `github.com/bodenberg/appdimens-go`, no released version yet: `go get github.com/bodenberg/appdimens-go@main`.
+> AppDimens for Go 1.22+. Responsive sizes for any toolkit (Fyne, Gio, Ebitengine, servers): `appdimens.New(appdimens.Metrics{Width: w, Height: h}).Sdp(16)`. No dependencies, no cgo. `go get github.com/bodenberg/appdimens-go@latest`.
 
 - Follow the window without passing a size: modules `…/appdimens-go/fynedimens` (`New().Wrap(content)`), `…/giodimens` (`Window.Frame(gtx)`), `…/ebitendimens` (embed `Screen`)
 - [README](README.md): install, names, resize, units, custom strategies

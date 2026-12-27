@@ -1,13 +1,13 @@
 # Publishing
 
-Nothing is published yet. Publishing is a decision of the owner of the project.
+Publishing is a decision of the owner of the project.
 
-Go has no registry to send a package to: a Git tag is the release. Until there is one, `go get
-github.com/bodenberg/appdimens-go@main` installs the latest commit and writes its exact version in `go.mod`.
+Go has no registry to send a package to: a Git tag is the release. The install lines of the documents use `@latest`, which is
+the newest tag.
 
 ## The first version
 
-1. Merge into `main` with the CI green, and write the version and the date in `CHANGELOG.md`.
+1. Merge into `main` with the CI green and, in the pull request, write the version and the date in `CHANGELOG.md`.
 2. Create the tag and push it:
 
    ```bash
@@ -21,8 +21,6 @@ github.com/bodenberg/appdimens-go@main` installs the latest commit and writes it
    ```bash
    GOPROXY=https://proxy.golang.org go list -m github.com/bodenberg/appdimens-go@v1.0.0
    ```
-
-4. Remove `@main` from the install sections of the README, of the skill and of `LLMS.txt`.
 
 The proxy keeps a version forever. A tag must never be moved: to fix something, publish the next version. A bad version
 can be marked with `retract` in `go.mod`.

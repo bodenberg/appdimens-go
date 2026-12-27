@@ -1,6 +1,6 @@
 # Changelog
 
-## Not published yet
+## 1.0.0 — not published yet
 
 First version. It follows version 3.3 of the AppDimens family.
 
