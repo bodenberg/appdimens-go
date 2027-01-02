@@ -139,7 +139,7 @@ scale and rotation, for its own window or for a screen that you choose. There ar
 
 ## Precision and speed
 
-- All 15,360 cases of the [shared conformance kit](https://github.com/bodenberg/appdimens/tree/main/conformance) pass on
+- All 15,976 cases of the [shared conformance kit](https://github.com/bodenberg/appdimens/tree/main/conformance) pass on
   64-bit x86, 64-bit ARM and 32-bit x86.
 - `Sdp(16)` takes about 3 ns, a value of a custom strategy the same, and `Update` for a new window 1 µs, without
   allocations (x86-64 cloud machine). Run `go test -bench . ./...` on yours.

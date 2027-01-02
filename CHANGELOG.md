@@ -9,4 +9,4 @@ First version. It follows version 3.3 of the AppDimens family.
 - Resize, physical units, and values by orientation, device or size.
 - `fynedimens`, `giodimens` and `ebitendimens` follow the window by themselves: size, rotation and scale.
 - The core is plain Go without dependencies. Sizes are computed without allocations.
-- Passes the 15,360 cases of the shared conformance kit.
+- Passes the 15,976 cases of the shared conformance kit.
