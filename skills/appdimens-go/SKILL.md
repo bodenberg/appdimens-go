@@ -5,13 +5,13 @@ description: Use for responsive sizing in Go projects — Fyne, Gio, Ebitengine,
 
 # appdimens (Go) — workflow
 
-**Library:** module `github.com/bodenberg/appdimens-go`, Go 1.22+, no dependencies. No released version yet:
-`go get github.com/bodenberg/appdimens-go@main`. Same names and math as the whole AppDimens family.
+**Library:** module `github.com/bodenberg/appdimens-go`, Go 1.22+, no dependencies. Install:
+`go get github.com/bodenberg/appdimens-go@latest`. Same names and math as the whole AppDimens family.
 
 ## Steps
 
 1. Never pass or hard-code the size of the window when the toolkit has a package that follows it (`go get
-   github.com/bodenberg/appdimens-go/<package>@main`):
+   github.com/bodenberg/appdimens-go/<package>@latest`):
    - Fyne: `sizes := fynedimens.New()`, new sizes in `sizes.Changed`, `window.SetContent(sizes.Wrap(content))`.
    - Gio: a `giodimens.Window` in the state, and `d := sizes.Frame(gtx)` first in each frame.
    - Ebitengine: embed `ebitendimens.Screen` in the game, delete its `Layout`, and use `g.Sizes`.
